@@ -2,7 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <SolidColorBrush x:Key="Canvas" Color="#190C1C"/>
     <SolidColorBrush x:Key="Paper" Color="#231728"/>
-    <SolidColorBrush x:Key="PanelSurface" Color="#BD211329"/>
+    <LinearGradientBrush x:Key="PanelSurface" StartPoint="0,0" EndPoint="1,0.45">
+        <GradientStop Color="#9F211329" Offset="0"/>
+        <GradientStop Color="#441D1426" Offset="1"/>
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="Ink" Color="#FCF4FA"/>
     <SolidColorBrush x:Key="Muted" Color="#B0B3B1"/>
     <SolidColorBrush x:Key="Line" Color="#4120B2"/>
@@ -14,9 +17,8 @@
     <SolidColorBrush x:Key="PrimaryFill" Color="#DA2B58"/>
     <SolidColorBrush x:Key="Hover" Color="#382643"/>
     <SolidColorBrush x:Key="Selection" Color="#2D1B6F"/>
-    <SolidColorBrush x:Key="ComposerHover" Color="#4120B2"/>
     <SolidColorBrush x:Key="ScrollGrip" Color="#81788A"/>
-    <SolidColorBrush x:Key="MetricSurface" Color="#EC25182B"/>
+    <SolidColorBrush x:Key="MetricSurface" Color="#8025182B"/>
     <SolidColorBrush x:Key="AgentTextSurface" Color="#E5201427"/>
 
     <LinearGradientBrush x:Key="ArtworkTint" StartPoint="0.12,0" EndPoint="0.9,0.76">

@@ -263,7 +263,10 @@ public partial class MainWindow : Window
 
     private void SetTabAppearance(Button tab, bool selected)
     {
-        tab.Background = (Brush)FindResource(selected ? "Selection" : "Paper");
+        if (selected)
+            tab.SetResourceReference(Control.BackgroundProperty, "Selection");
+        else
+            tab.Background = Brushes.Transparent;
         tab.FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
     }
 

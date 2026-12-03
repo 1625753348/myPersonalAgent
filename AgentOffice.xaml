@@ -7,7 +7,7 @@
         <DrawingBrush x:Key="OfficeGrid" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,30,30">
             <DrawingBrush.Drawing>
                 <GeometryDrawing Geometry="M 0,30 L 0,0 30,0">
-                    <GeometryDrawing.Pen><Pen Brush="#30415867" Thickness="1"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Brush="#1B415867" Thickness="1"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingBrush.Drawing>
         </DrawingBrush>
@@ -21,7 +21,7 @@
             <GradientStop Color="#15212B" Offset="1"/>
         </LinearGradientBrush>
         <Style x:Key="OfficeSeatButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{DynamicResource AgentTextSurface}"/>
+            <Setter Property="Background" Value="{DynamicResource PanelSurface}"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Margin" Value="0,0,8,9"/>
@@ -29,13 +29,13 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="SeatFrame" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Line}"
+                        <Border x:Name="SeatFrame" Background="{TemplateBinding Background}" BorderBrush="Transparent"
                                 BorderThickness="1" CornerRadius="11">
                             <ContentPresenter HorizontalAlignment="Stretch"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="SeatFrame" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="SeatFrame" Property="Background" Value="{DynamicResource Hover}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="SeatFrame" Property="BorderBrush" Value="{DynamicResource Accent}"/>
@@ -49,7 +49,7 @@
         <DataTemplate x:Key="VacantSeat">
             <Button Click="AddMember_Click" Style="{StaticResource OfficeSeatButton}" AutomationProperties.Name="添加办公室群成员">
                 <StackPanel Margin="11,14" VerticalAlignment="Center">
-                    <Border Width="44" Height="44" CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource Line}"
+                    <Border Width="44" Height="44" CornerRadius="14" Background="{DynamicResource Hover}"
                             HorizontalAlignment="Center" Margin="0,0,0,13">
                         <TextBlock Text="＋" FontSize="22" Foreground="{DynamicResource Signal}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>

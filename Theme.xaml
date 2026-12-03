@@ -2,10 +2,14 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <SolidColorBrush x:Key="Canvas" Color="#09090B"/>
     <SolidColorBrush x:Key="Paper" Color="#18181D"/>
-    <SolidColorBrush x:Key="PanelSurface" Color="#9010161D"/>
+    <LinearGradientBrush x:Key="PanelSurface" StartPoint="0,0" EndPoint="1,0.45">
+        <GradientStop Color="#8A121922" Offset="0"/>
+        <GradientStop Color="#3A111820" Offset="1"/>
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="Ink" Color="#F5F3F2"/>
     <SolidColorBrush x:Key="Muted" Color="#BBB6BE"/>
     <SolidColorBrush x:Key="Line" Color="#333E4A"/>
+    <SolidColorBrush x:Key="SubtleSeparator" Color="#23E3EAF4"/>
     <SolidColorBrush x:Key="Rail" Color="#0E0D10"/>
     <SolidColorBrush x:Key="NavigationSurface" Color="#B80E0D10"/>
     <SolidColorBrush x:Key="RailText" Color="#DDD8DC"/>
@@ -16,9 +20,8 @@
     <SolidColorBrush x:Key="Selection" Color="#213B50"/>
     <SolidColorBrush x:Key="Danger" Color="#FF999D"/>
     <SolidColorBrush x:Key="Warning" Color="#F8BC7E"/>
-    <SolidColorBrush x:Key="ComposerHover" Color="#5A849B"/>
     <SolidColorBrush x:Key="ScrollGrip" Color="#657587"/>
-    <SolidColorBrush x:Key="MetricSurface" Color="#EA101216"/>
+    <SolidColorBrush x:Key="MetricSurface" Color="#7312161D"/>
     <SolidColorBrush x:Key="AgentTextSurface" Color="#CE10161D"/>
     <SolidColorBrush x:Key="ArtworkTint" Color="Transparent"/>
     <Color x:Key="ReactorCore">#D9D9FCFF</Color>
@@ -70,15 +73,11 @@
     </Style>
     <Style x:Key="Panel" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource PanelSurface}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="15"/>
+        <Setter Property="CornerRadius" Value="10"/>
     </Style>
     <Style x:Key="Metric" TargetType="Border">
         <Setter Property="Padding" Value="13,5"/>
         <Setter Property="Margin" Value="0,5"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
-        <Setter Property="BorderThickness" Value="0,0,1,0"/>
     </Style>
     <Style x:Key="MetricNumber" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
         <Setter Property="FontSize" Value="17"/>
@@ -119,7 +118,7 @@
     <Style TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
         <Setter Property="Background" Value="{DynamicResource Paper}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Padding" Value="12,7"/>
@@ -135,8 +134,8 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Surface" Property="Opacity" Value="0.82"/>
-                            <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Muted}"/>
                         </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.68"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.45"/></Trigger>
                     </ControlTemplate.Triggers>
@@ -181,7 +180,7 @@
                 <ControlTemplate TargetType="GridSplitter">
                     <Border Background="Transparent">
                         <Border x:Name="Grip" Width="2" Height="34" CornerRadius="1.5" HorizontalAlignment="Center"
-                                VerticalAlignment="Center" Background="{DynamicResource Line}"/>
+                                VerticalAlignment="Center" Background="{DynamicResource SubtleSeparator}"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -232,7 +231,7 @@
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Background" Value="{DynamicResource Paper}"/>
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SubtleSeparator}"/>
         <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
         <Setter Property="Padding" Value="8,5"/>
         <Setter Property="MinHeight" Value="33"/>
@@ -240,7 +239,7 @@
     <Style TargetType="ComboBox">
         <Setter Property="Background" Value="{DynamicResource Paper}"/>
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SubtleSeparator}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="7,4"/>
         <Setter Property="MinHeight" Value="32"/>
@@ -278,7 +277,7 @@
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Field" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
                     </ControlTemplate.Triggers>
@@ -465,20 +464,24 @@
 
     <Style x:Key="ProjectListItem" TargetType="ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="Margin" Value="0,0,1,8"/>
+        <Setter Property="Margin" Value="0,0,1,3"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Card" Padding="12,10" CornerRadius="10" BorderThickness="1"
-                            Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Line}">
-                        <ContentPresenter/>
+                    <Border x:Name="Card" Padding="12,10" CornerRadius="8" Background="Transparent">
+                        <Grid>
+                            <ContentPresenter/>
+                            <Border x:Name="SelectionMarker" Width="2" Height="16" CornerRadius="1" Margin="-7,0,0,0"
+                                    HorizontalAlignment="Left" Background="{DynamicResource Accent}" Visibility="Collapsed"
+                                    IsHitTestVisible="False"/>
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Card" Property="Background" Value="{DynamicResource Selection}"/>
-                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            <Setter TargetName="SelectionMarker" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

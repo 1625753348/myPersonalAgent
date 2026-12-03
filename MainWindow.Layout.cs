@@ -14,8 +14,6 @@ public partial class MainWindow
     private bool projectColumnsSplit = true;
     private GridLength savedProjectListWidth;
     private GridLength savedProjectDetailWidth;
-    private ResourceDictionary? themePalette;
-    private WorkListTheme? appliedTheme;
 
     private void ChangeTheme_Click(object sender, RoutedEventArgs e)
     {
@@ -28,25 +26,7 @@ public partial class MainWindow
     private void ApplyColorTheme()
     {
         var theme = store.Data.Theme;
-        if (appliedTheme != theme)
-        {
-            var paletteFile = theme switch
-            {
-                WorkListTheme.NeonTeal => "NeonTeal.xaml",
-                WorkListTheme.NeonMagenta => "NeonMagenta.xaml",
-                _ => null
-            };
-            var dictionaries = Application.Current.Resources.MergedDictionaries;
-            if (themePalette is not null)
-                dictionaries.Remove(themePalette);
-            themePalette = paletteFile is null ? null : new ResourceDictionary
-            {
-                Source = new Uri($"/工作清单;component/{paletteFile}", UriKind.Relative)
-            };
-            if (themePalette is not null)
-                dictionaries.Add(themePalette);
-            appliedTheme = theme;
-        }
+        App.ApplyTheme(theme);
         IceBlueMenu.IsChecked = theme == WorkListTheme.IceBlue;
         NeonTealMenu.IsChecked = theme == WorkListTheme.NeonTeal;
         NeonMagentaMenu.IsChecked = theme == WorkListTheme.NeonMagenta;
@@ -70,6 +50,8 @@ public partial class MainWindow
 
     private void BackdropSurface_SizeChanged(object sender, SizeChangedEventArgs e) => AlignAmbientGlow();
 
+    private void ChatHistoryPanel_SizeChanged(object sender, SizeChangedEventArgs e) => AlignChatReactor();
+
     private void AlignAmbientGlow()
     {
         if (BackdropSurface.ActualWidth <= 0 || BackdropSurface.ActualHeight <= 0)
@@ -81,6 +63,20 @@ public partial class MainWindow
         var relativeCenter = new Point(center.X / BackdropSurface.ActualWidth, center.Y / BackdropSurface.ActualHeight);
         AmbientGradient.Center = relativeCenter;
         AmbientGradient.GradientOrigin = relativeCenter;
+        AlignChatReactor();
+    }
+
+    private void AlignChatReactor()
+    {
+        if (ChatReactorOverlay is null || ReactorHighlight.ActualWidth <= 0 || ChatHistoryPanel.ActualWidth <= 0)
+            return;
+
+        var topLeft = ReactorHighlight.TranslatePoint(new Point(0, 0), ChatHistoryPanel);
+        var bottomRight = ReactorHighlight.TranslatePoint(new Point(ReactorHighlight.Width, ReactorHighlight.Height), ChatHistoryPanel);
+        Canvas.SetLeft(ChatReactorOverlay, topLeft.X);
+        Canvas.SetTop(ChatReactorOverlay, topLeft.Y);
+        ChatReactorOverlay.Width = Math.Max(0, bottomRight.X - topLeft.X);
+        ChatReactorOverlay.Height = Math.Max(0, bottomRight.Y - topLeft.Y);
     }
 
     private void UpdateReactorGlow() =>

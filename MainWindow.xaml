@@ -245,8 +245,9 @@
                                             </RadialGradientBrush>
                                         </Ellipse.Fill>
                                     </Ellipse>
-                                    <Ellipse Width="108" Height="108" Stroke="{DynamicResource ReactorRing}" StrokeThickness="1.5"/>
                                 </Grid>
+                                <local:ReactorVisual x:Name="ReactorHighlight" Canvas.Left="539" Canvas.Top="313"
+                                                     Visibility="{Binding Visibility, ElementName=ReactorGlow}"/>
                             </Canvas>
                         </Grid>
                     </Viewbox>
@@ -491,11 +492,14 @@
                                     <StackPanel Orientation="Horizontal">
                                         <Button x:Name="DetailGroupTab" Content="Agent 群" Click="DetailGroup_Click" Margin="0,0,4,0" Padding="8,5"/>
                                         <Button x:Name="DetailTasksTab" Content="任务" Click="DetailTasks_Click" Margin="0,0,4,0" Padding="8,5"/>
-                                        <Button x:Name="DetailActivityTab" Content="过程" Click="DetailActivity_Click" Padding="8,5"/>
+                                        <Button x:Name="DetailActivityTab" Content="过程" Click="DetailActivity_Click" Margin="0,0,4,0" Padding="8,5"/>
+                                        <Button x:Name="DetailOfficeTab" Content="办公室" Click="DetailOffice_Click" Padding="8,5"
+                                                AutomationProperties.Name="Agent 办公室"/>
                                     </StackPanel>
                                 </DockPanel>
                             </StackPanel>
                             <Grid x:Name="ProjectContentPanel">
+                                <local:AgentOffice x:Name="OfficeView" Visibility="Collapsed"/>
                                 <Grid x:Name="DetailWorkPanel">
                                     <ListBox x:Name="DetailItems" Style="{StaticResource SlimListBox}" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False"
                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
@@ -559,8 +563,17 @@
                                         </DockPanel>
                                         </StackPanel>
                                     </Border>
-                                    <Grid x:Name="ChatHistoryPanel">
+                                    <Grid x:Name="ChatHistoryPanel" SizeChanged="ChatHistoryPanel_SizeChanged">
                                         <Border CornerRadius="10" IsHitTestVisible="False" Background="{DynamicResource ChatReadingShade}"/>
+                                        <Canvas ClipToBounds="True" IsHitTestVisible="False">
+                                            <Border x:Name="ChatReactorOverlay" Opacity="0.48"
+                                                    Visibility="{Binding Visibility, ElementName=ReactorHighlight}">
+                                                <Border.Background>
+                                                    <VisualBrush Visual="{Binding ElementName=ReactorHighlight}" Stretch="Fill"
+                                                                 ViewboxUnits="Absolute" Viewbox="0,0,520,520"/>
+                                                </Border.Background>
+                                            </Border>
+                                        </Canvas>
                                         <ListBox x:Name="ChatItems" Style="{StaticResource SlimListBox}" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False"
                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel"
                                                  ItemContainerStyle="{Binding ItemContainerStyle, ElementName=DetailItems}" ItemTemplate="{StaticResource ChatRow}"/>

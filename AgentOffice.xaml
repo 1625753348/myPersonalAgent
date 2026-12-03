@@ -1,0 +1,177 @@
+<UserControl x:Class="WorkList.AgentOffice"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WorkList"
+             SizeChanged="Office_SizeChanged">
+    <UserControl.Resources>
+        <DrawingBrush x:Key="OfficeGrid" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,30,30">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Geometry="M 0,30 L 0,0 30,0">
+                    <GeometryDrawing.Pen><Pen Brush="#30415867" Thickness="1"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <LinearGradientBrush x:Key="WorkstationMetal" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#415564" Offset="0"/>
+            <GradientStop Color="#19232F" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ArmorMetal" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#7E94A0" Offset="0"/>
+            <GradientStop Color="#394959" Offset="0.52"/>
+            <GradientStop Color="#15212B" Offset="1"/>
+        </LinearGradientBrush>
+        <Style x:Key="OfficeSeatButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{DynamicResource AgentTextSurface}"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="0,0,8,9"/>
+            <Setter Property="MinHeight" Value="158"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="SeatFrame" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Line}"
+                                BorderThickness="1" CornerRadius="11">
+                            <ContentPresenter HorizontalAlignment="Stretch"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SeatFrame" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="SeatFrame" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="VacantSeat">
+            <Button Click="AddMember_Click" Style="{StaticResource OfficeSeatButton}" AutomationProperties.Name="添加办公室群成员">
+                <StackPanel Margin="11,14" VerticalAlignment="Center">
+                    <Border Width="44" Height="44" CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource Line}"
+                            HorizontalAlignment="Center" Margin="0,0,0,13">
+                        <TextBlock Text="＋" FontSize="22" Foreground="{DynamicResource Signal}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="添加成员" HorizontalAlignment="Center" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate x:Key="MemberSeat">
+            <Button Click="MemberSeat_Click" Style="{StaticResource OfficeSeatButton}" ToolTip="{Binding ToolTip}"
+                    AutomationProperties.Name="{Binding ToolTip}">
+                <StackPanel>
+                    <Viewbox Height="114" Margin="5,3,5,0">
+                        <Canvas Width="240" Height="145" ClipToBounds="True">
+                            <!-- Desk, monitor, and floor share the same perspective. -->
+                            <Ellipse Canvas.Left="19" Canvas.Top="116" Width="205" Height="24" Fill="#50000000"/>
+                            <Path Data="M 19,103 L 72,80 223,92 178,133 45,133 Z" Fill="#20244C65" Stroke="#5C3E5A6B" StrokeThickness="1"/>
+                            <Path Data="M 104,83 L 104,122 113,124 113,91 M 205,86 L 205,117 213,114 213,82"
+                                  Stroke="#415463" StrokeThickness="4" StrokeLineJoin="Round"/>
+                            <Path Data="M 91,80 L 192,72 220,88 119,98 Z" Fill="{StaticResource WorkstationMetal}" Stroke="#677E8A"/>
+                            <Path Data="M 119,98 L 220,88 220,95 119,105 91,88 91,80 Z" Fill="#253340" Stroke="#3D4F5E"/>
+                            <Path Data="M 156,69 L 159,82 176,80 165,78 163,68 Z" Fill="#607682"/>
+                            <Path Data="M 127,33 L 197,28 197,68 127,73 Z" Fill="#253541" Stroke="#77919C" StrokeThickness="2"/>
+                            <Path Data="M 132,38 L 192,34 192,63 132,67 Z" Fill="{DynamicResource Selection}"/>
+                            <Path x:Name="MonitorLight" Data="M 132,38 L 192,34 192,63 132,67 Z"
+                                  Fill="{DynamicResource Accent}" Opacity="0.12"/>
+                            <Path Data="M 139,48 L 148,47 M 139,54 L 164,52 M 139,59 L 155,58"
+                                  Stroke="{DynamicResource Signal}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="M 166,88 L 192,85 201,89 175,92 Z" Fill="#101B25" Stroke="#506976"/>
+
+                            <!-- Armored employee silhouette, with a round provider badge on the reactor. -->
+                            <Path Data="M 63,100 L 63,122 79,128 90,123 92,100 M 94,100 L 96,124 108,127 121,120 116,98"
+                                  Fill="#24333F" Stroke="#607583" StrokeThickness="1.5"/>
+                            <Path Data="M 63,69 L 47,78 45,101 55,110 66,101 M 114,68 L 129,77 133,99 123,108 113,101"
+                                  Fill="{StaticResource ArmorMetal}" Stroke="#92A4AA" StrokeThickness="1.35" StrokeLineJoin="Round"/>
+                            <Path Data="M 65,63 L 111,63 120,79 113,106 101,115 76,115 64,105 57,81 Z"
+                                  Fill="{StaticResource ArmorMetal}" Stroke="#91A0A8" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                            <Path Data="M 62,77 L 76,73 88,84 103,73 116,77 M 73,102 L 82,108 96,108 105,102"
+                                  Stroke="#ADBDC0" StrokeThickness="1.2" Opacity="0.65"/>
+                            <Path Data="M 58,30 L 68,16 87,11 107,15 121,29 123,49 115,63 106,72 71,72 61,62 55,49 Z"
+                                  Fill="{StaticResource ArmorMetal}" Stroke="#A2B2B8" StrokeThickness="1.7" StrokeLineJoin="Round"/>
+                            <Path Data="M 68,26 L 79,21 100,21 111,27 111,45 106,51 106,62 99,68 78,68 71,62 71,51 65,45 Z"
+                                  Fill="#1B2832" Stroke="#667F8C" StrokeThickness="1.3" StrokeLineJoin="Round"/>
+                            <Path Data="M 69,43 L 84,45 M 93,45 L 109,42" Stroke="#E1FBFF" StrokeThickness="2.6"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="M 77,58 L 81,61 97,61 101,58" Stroke="#56737E" StrokeThickness="1"/>
+                            <Ellipse Canvas.Left="72" Canvas.Top="75" Width="34" Height="34"
+                                     Fill="{DynamicResource Selection}" Stroke="{DynamicResource Accent}" StrokeThickness="2"/>
+                            <Ellipse Canvas.Left="75" Canvas.Top="78" Width="28" Height="28" Fill="#DA111B26"/>
+                            <Path x:Name="CodexBadge" Canvas.Left="80" Canvas.Top="85"
+                                  Data="M 0,0 L 5,5 0,10 M 8,10 L 16,10" Stroke="#D2F0FF"
+                                  StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            <Image x:Name="WorkBuddyBadge" Canvas.Left="77" Canvas.Top="80" Width="24" Height="24"
+                                   Source="Assets/WorkBuddyBadge.png" Visibility="Collapsed"/>
+                        </Canvas>
+                    </Viewbox>
+                    <Grid Margin="10,0,10,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,3,0">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding ProviderLabel}" Style="{StaticResource SecondaryText}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="5" Height="5" Fill="{Binding StatusBrush}" Margin="0,0,4,0"/>
+                            <TextBlock Text="{Binding StatusLabel}" Foreground="{Binding StatusBrush}" FontSize="11"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Button>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsWorkBuddy}" Value="True">
+                    <Setter TargetName="WorkBuddyBadge" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="CodexBadge" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsWorking}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard Name="MonitorPulse">
+                            <Storyboard AutoReverse="True" RepeatBehavior="Forever">
+                                <DoubleAnimation Storyboard.TargetName="MonitorLight" Storyboard.TargetProperty="Opacity"
+                                                 From="0.22" To="0.56" Duration="0:0:0.95"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="MonitorPulse"/></DataTrigger.ExitActions>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource ChatReadingShade}" CornerRadius="10">
+        <Grid>
+            <Border Background="{StaticResource OfficeGrid}" CornerRadius="10" IsHitTestVisible="False"/>
+            <DockPanel Margin="8,7,0,0">
+                <TextBlock x:Name="RoomCount" DockPanel.Dock="Top" Style="{StaticResource SecondaryText}" Margin="0,0,8,8"/>
+                <ScrollViewer Style="{StaticResource SlimScrollViewer}" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="OfficeSeats" VerticalAlignment="Top">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="{Binding Columns, RelativeSource={RelativeSource AncestorType=local:AgentOffice}}"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch">
+                                    <ContentControl.Style>
+                                        <Style TargetType="ContentControl">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource MemberSeat}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsVacant}" Value="True">
+                                                    <Setter Property="ContentTemplate" Value="{StaticResource VacantSeat}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentControl.Style>
+                                </ContentControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </Border>
+</UserControl>

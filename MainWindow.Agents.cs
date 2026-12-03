@@ -139,7 +139,29 @@ public partial class MainWindow
         if (manager.ShowDialog() != true)
             return;
 
-        var id = EditorDialog.Value<Guid?>(selection);
+        EditProjectAgent(project, EditorDialog.Value<Guid?>(selection));
+    }
+
+    private void AddOfficeMember()
+    {
+        if (CurrentProject is { } project)
+            EditProjectAgent(project, null);
+    }
+
+    private void OpenOfficeMember(Guid agentId)
+    {
+        if (CurrentProject?.Agents.FirstOrDefault(agent => agent.Id == agentId) is not { } agent)
+            return;
+
+        readingMode = false;
+        ShowComposer.IsChecked = true;
+        detailTab = DetailTab.Group;
+        RefreshDetail();
+        InsertMention(agent.Name);
+    }
+
+    private void EditProjectAgent(ProjectItem project, Guid? id)
+    {
         var existing = project.Agents.SingleOrDefault(agent => agent.Id == id);
         var dialog = new EditorDialog(this, existing is null ? "添加群成员" : "编辑群成员", existing is null ? "" : "移出群");
         var provider = dialog.Options("执行平台", Enum.GetValues<AgentProvider>().Select(value => new Choice<AgentProvider>(value.ToString(), value)),

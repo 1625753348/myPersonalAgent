@@ -10,5 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\IronMan.jpg" />
+    <Resource Include="Assets\WorkBuddyBadge.png" />
   </ItemGroup>
 </Project>

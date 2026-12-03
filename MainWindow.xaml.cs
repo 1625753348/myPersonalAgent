@@ -11,7 +11,7 @@ namespace WorkList;
 public partial class MainWindow : Window
 {
     private enum Screen { Projects, Tasks, Activity }
-    private enum DetailTab { Group, Tasks, Activity }
+    private enum DetailTab { Group, Tasks, Activity, Office }
     private enum TaskFilter { All, Todo, Doing, Done, Due }
 
     private readonly WorkspaceStore store;
@@ -47,6 +47,8 @@ public partial class MainWindow : Window
         GlobalItems.ItemContainerStyle = DetailItems.ItemContainerStyle;
         ChatItems.ItemContainerStyle = DetailItems.ItemContainerStyle;
         ChatItems.ItemsSource = visibleMessages;
+        OfficeView.MemberSelected += OpenOfficeMember;
+        OfficeView.AddMemberRequested += AddOfficeMember;
         refreshing = false;
         Closing += Window_Closing;
         Activated += (_, _) => RefreshMetrics();
@@ -138,10 +140,19 @@ public partial class MainWindow : Window
         SetTabAppearance(DetailGroupTab, detailTab == DetailTab.Group);
         SetTabAppearance(DetailTasksTab, detailTab == DetailTab.Tasks);
         SetTabAppearance(DetailActivityTab, detailTab == DetailTab.Activity);
+        SetTabAppearance(DetailOfficeTab, detailTab == DetailTab.Office);
         DetailTaskFilter.Visibility = AddTaskButton.Visibility = Visible(detailTab == DetailTab.Tasks);
         AddActivityButton.Visibility = Visible(detailTab == DetailTab.Activity);
-        ManageAgentsButton.Visibility = AgentPanel.Visibility = Visible(detailTab == DetailTab.Group);
-        DetailWorkPanel.Visibility = Visible(detailTab != DetailTab.Group);
+        ManageAgentsButton.Visibility = Visible(detailTab is DetailTab.Group or DetailTab.Office);
+        AgentPanel.Visibility = Visible(detailTab == DetailTab.Group);
+        DetailWorkPanel.Visibility = Visible(detailTab is DetailTab.Tasks or DetailTab.Activity);
+        OfficeView.Visibility = Visible(detailTab == DetailTab.Office);
+
+        if (detailTab == DetailTab.Office)
+        {
+            OfficeView.ShowProject(project);
+            return;
+        }
 
         if (detailTab == DetailTab.Group)
         {
@@ -268,6 +279,7 @@ public partial class MainWindow : Window
     private void DetailGroup_Click(object sender, RoutedEventArgs e) { detailTab = DetailTab.Group; RefreshDetail(); }
     private void DetailTasks_Click(object sender, RoutedEventArgs e) { detailTab = DetailTab.Tasks; RefreshDetail(); }
     private void DetailActivity_Click(object sender, RoutedEventArgs e) { detailTab = DetailTab.Activity; RefreshDetail(); }
+    private void DetailOffice_Click(object sender, RoutedEventArgs e) { detailTab = DetailTab.Office; RefreshDetail(); }
     private void ProjectFilters_Changed(object sender, RoutedEventArgs e) { if (!refreshing) RefreshProjects(); }
     private void DetailTaskFilter_Changed(object sender, SelectionChangedEventArgs e) { if (!refreshing) RefreshDetail(); }
     private void GlobalFilter_Changed(object sender, SelectionChangedEventArgs e) { if (!refreshing) RefreshGlobal(); }

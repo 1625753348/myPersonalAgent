@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Canvas" Color="#190C1C"/>
+    <SolidColorBrush x:Key="Paper" Color="#231728"/>
+    <SolidColorBrush x:Key="PanelSurface" Color="#BD211329"/>
+    <SolidColorBrush x:Key="Ink" Color="#FCF4FA"/>
+    <SolidColorBrush x:Key="Muted" Color="#B0B3B1"/>
+    <SolidColorBrush x:Key="Line" Color="#4120B2"/>
+    <SolidColorBrush x:Key="Rail" Color="#190C1C"/>
+    <SolidColorBrush x:Key="NavigationSurface" Color="#E3190C1C"/>
+    <SolidColorBrush x:Key="RailText" Color="#E8DDEA"/>
+    <SolidColorBrush x:Key="Accent" Color="#FF82A5"/>
+    <SolidColorBrush x:Key="Signal" Color="#FFB7CC"/>
+    <SolidColorBrush x:Key="PrimaryFill" Color="#DA2B58"/>
+    <SolidColorBrush x:Key="Hover" Color="#382643"/>
+    <SolidColorBrush x:Key="Selection" Color="#2D1B6F"/>
+    <SolidColorBrush x:Key="ComposerHover" Color="#4120B2"/>
+    <SolidColorBrush x:Key="ScrollGrip" Color="#81788A"/>
+    <SolidColorBrush x:Key="MetricSurface" Color="#EC25182B"/>
+    <SolidColorBrush x:Key="AgentTextSurface" Color="#E5201427"/>
+
+    <LinearGradientBrush x:Key="ArtworkTint" StartPoint="0.12,0" EndPoint="0.9,0.76">
+        <GradientStop Color="#002D1B6F" Offset="0"/>
+        <GradientStop Color="#784120B2" Offset="0.39"/>
+        <GradientStop Color="#7CDA2B58" Offset="0.65"/>
+        <GradientStop Color="#44DA2B58" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BackdropShade" StartPoint="0,0" EndPoint="1,0.35">
+        <GradientStop Color="#FA190C1C" Offset="0"/>
+        <GradientStop Color="#EC190C1C" Offset="0.32"/>
+        <GradientStop Color="#40190C1C" Offset="0.76"/>
+        <GradientStop Color="#5A2D1B6F" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ChatReadingShade" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#A2190C1C" Offset="0"/>
+        <GradientStop Color="#72190C1C" Offset="0.54"/>
+        <GradientStop Color="#1C190C1C" Offset="1"/>
+    </LinearGradientBrush>
+
+    <Color x:Key="ReactorCore">#EFFFF0F8</Color>
+    <Color x:Key="ReactorInner">#E7DA2B58</Color>
+    <Color x:Key="ReactorMid">#A84120B2</Color>
+    <Color x:Key="ReactorOuter">#522D1B6F</Color>
+    <Color x:Key="ReactorFade">#002D1B6F</Color>
+    <SolidColorBrush x:Key="ReactorRing" Color="#F9FB749B"/>
+    <Color x:Key="AmbientCore">#70DA2B58</Color>
+    <Color x:Key="AmbientInner">#644120B2</Color>
+    <Color x:Key="AmbientMid">#492D1B6F</Color>
+    <Color x:Key="AmbientEdge">#21190C1C</Color>
+    <Color x:Key="SweepEdge">#C64120B2</Color>
+    <Color x:Key="SweepPeak">#FFDA2B58</Color>
+    <Color x:Key="CompletionCore">#FFF8DCE8</Color>
+    <Color x:Key="CompletionMid">#DA2B58</Color>
+    <Color x:Key="CompletionFade">#004120B2</Color>
+</ResourceDictionary>

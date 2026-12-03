@@ -1,0 +1,592 @@
+<Window x:Class="WorkList.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WorkList"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="工作清单" Width="1260" Height="820" MinWidth="1040" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" Style="{StaticResource WorkbenchWindow}">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="ReadingSecondary" TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+            <Setter Property="FontSize" Value="{DynamicResource ReadingDetailSize}"/>
+        </Style>
+        <Style x:Key="EmptyText" TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="14"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+        <DataTemplate x:Key="ProjectCard">
+            <StackPanel>
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Style="{StaticResource SecondaryText}" Margin="8,2,0,0"/>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{DynamicResource ReadingTextSize}"/>
+                </DockPanel>
+                <TextBlock Text="{Binding Description}" Style="{StaticResource ReadingSecondary}" Margin="0,4,0,0"/>
+                <ProgressBar Value="{Binding Percent, Mode=OneWay}" Margin="0,9,0,5"/>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Progress}" Style="{StaticResource SecondaryText}"/>
+                    <TextBlock Text="{Binding Source}" Foreground="{DynamicResource Signal}" FontSize="12" FontWeight="SemiBold"/>
+                </DockPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TaskRow">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,9,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="{Binding ProjectName}" Foreground="{DynamicResource Signal}" FontSize="12" Margin="0,0,0,3"
+                                   Visibility="{Binding ProjectVisibility}"/>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="{DynamicResource ReadingTextSize}"/>
+                        <WrapPanel Margin="0,4,0,0">
+                            <Border CornerRadius="4" Background="{DynamicResource Hover}" Padding="5,1" Margin="0,0,7,0">
+                                <TextBlock Text="{Binding Status}" Style="{StaticResource SecondaryText}"/>
+                            </Border>
+                            <TextBlock Text="{Binding Priority}" Foreground="{Binding PriorityBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding Due}" Foreground="{Binding DueBrush}" FontSize="12" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Notes}" Visibility="{Binding NotesVisibility}" TextWrapping="Wrap"
+                                   Style="{StaticResource ReadingSecondary}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="打开链接" Click="OpenTaskLink_Click" Visibility="{Binding LinkVisibility}" Style="{StaticResource QuietButton}"/>
+                        <Button Content="编辑" Click="EditTask_Click" Style="{StaticResource QuietButton}" AutomationProperties.Name="编辑任务"/>
+                        <Button Content="{Binding ActionLabel}" Click="AdvanceTask_Click" FontSize="12" MinWidth="58" Margin="4,0,0,0" Padding="8,4"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ActivityRow">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,11,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="18"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse Width="7" Height="7" Fill="{Binding Dot}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1,7,0,0"/>
+                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="{DynamicResource ReadingTextSize}"/>
+                        <TextBlock Text="{Binding Details}" Style="{StaticResource ReadingSecondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding Notes}" Style="{StaticResource ReadingSecondary}" Visibility="{Binding NotesVisibility}"
+                                   TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="编辑" Click="EditActivity_Click" Visibility="{Binding EditVisibility}"
+                            AutomationProperties.Name="编辑过程记录" Style="{StaticResource QuietButton}" VerticalAlignment="Top"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <Style x:Key="ChatBody" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="FontSize" Value="{DynamicResource ReadingTextSize}"/>
+            <Setter Property="LineHeight" Value="{DynamicResource ReadingLineHeight}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextTrimming" Value="None"/>
+        </Style>
+        <DataTemplate x:Key="UserChatRow">
+            <StackPanel Margin="52,9,0,13" MaxWidth="600" HorizontalAlignment="Right">
+                <Border Background="{DynamicResource Selection}" CornerRadius="15,15,5,15" Padding="13,9">
+                    <TextBlock Text="{Binding Body}" Style="{StaticResource ChatBody}"/>
+                </Border>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,1,0">
+                    <TextBlock Text="{Binding Metadata}" Style="{StaticResource ReadingSecondary}" VerticalAlignment="Center"/>
+                    <Button Content="复制" Click="CopyChat_Click" Style="{StaticResource QuietButton}"
+                            AutomationProperties.Name="复制我的消息" MinHeight="23" Margin="4,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="AgentChatRow">
+            <StackPanel Margin="0,2,20,17">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <Border Width="25" Height="25" CornerRadius="7" Background="{DynamicResource Selection}" Margin="0,0,8,0">
+                        <TextBlock Text="&#xE945;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
+                                   Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="{Binding Author}" FontWeight="SemiBold" Style="{StaticResource ReadingSecondary}"
+                               Foreground="{DynamicResource Signal}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Border x:Name="RunningAgentLine" Height="2" Margin="0,3,0,2" CornerRadius="1" Visibility="Collapsed">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <LinearGradientBrush.RelativeTransform>
+                                <TranslateTransform x:Name="RunningSweep" X="-0.65"/>
+                            </LinearGradientBrush.RelativeTransform>
+                            <GradientStop Color="#00000000" Offset="0.33"/>
+                            <GradientStop Color="{DynamicResource SweepEdge}" Offset="0.49"/>
+                            <GradientStop Color="{DynamicResource SweepPeak}" Offset="0.55"/>
+                            <GradientStop Color="#00000000" Offset="0.68"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border x:Name="CompletedAgentLine" Style="{StaticResource CompletedAgentLine}"/>
+                <Border Background="{DynamicResource AgentTextSurface}" CornerRadius="3,11,11,11" Padding="10,6"
+                        Visibility="{Binding BodyVisibility}">
+                    <TextBlock Text="{Binding Body}" Style="{StaticResource ChatBody}"/>
+                </Border>
+                <WrapPanel Margin="0,4,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Metadata}" Style="{StaticResource ReadingSecondary}" VerticalAlignment="Center"/>
+                    <Button Content="复制" Click="CopyChat_Click" Style="{StaticResource QuietButton}"
+                            AutomationProperties.Name="复制 Agent 回复" Visibility="{Binding BodyVisibility}" MinHeight="23" Margin="4,0,0,0"/>
+                    <Button Content="在 Codex 打开 ↗" Click="OpenChatInCodex_Click" Style="{StaticResource QuietButton}"
+                            Visibility="{Binding CodexLinkVisibility}" MinHeight="23" Margin="4,0,0,0"/>
+                    <Button Content="放回输入框" Click="RestoreChatPrompt_Click" Style="{StaticResource QuietButton}"
+                            Visibility="{Binding RetryVisibility}" MinHeight="23" Margin="4,0,0,0"/>
+                </WrapPanel>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                    <Setter TargetName="RunningAgentLine" Property="Visibility" Value="Visible"/>
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard Name="MoveAgentLine">
+                            <Storyboard RepeatBehavior="Forever">
+                                <DoubleAnimation Storyboard.TargetName="RunningSweep" Storyboard.TargetProperty="X"
+                                                 From="-0.65" To="0.67" Duration="0:0:1.65"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="MoveAgentLine"/></DataTrigger.ExitActions>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="ChatRow">
+            <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" MaxWidth="780">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="ContentTemplate" Value="{StaticResource AgentChatRow}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                <Setter Property="ContentTemplate" Value="{StaticResource UserChatRow}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource Canvas}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="NavigationColumn" Width="202"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.ColumnSpan="2" Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False">
+            <Grid x:Name="BackdropSurface" Loaded="BackdropSurface_Loaded" SizeChanged="BackdropSurface_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.34*"/>
+                    <ColumnDefinition Width="0.66*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="1" ClipToBounds="True" Margin="0,72,0,0">
+                    <Viewbox Stretch="UniformToFill">
+                        <Grid x:Name="BackdropArtwork" Width="1600" Height="900">
+                            <Image Stretch="Fill">
+                                <Image.Source>
+                                    <BitmapImage UriSource="Assets/IronMan.jpg" DecodePixelWidth="2560"/>
+                                </Image.Source>
+                            </Image>
+                            <Border Background="{DynamicResource ArtworkTint}"/>
+                            <Canvas>
+                                <!-- Position of the reactor in the scaled source artwork. -->
+                                <Grid x:Name="ReactorGlow" Canvas.Left="679" Canvas.Top="453" Width="240" Height="240"
+                                      RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                    </Grid.RenderTransform>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Opacity" Value="0.26"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsVisible" Value="True">
+                                                    <Trigger.EnterActions>
+                                                        <BeginStoryboard Name="ReactorBreathing">
+                                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.82" Duration="0:0:3">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <SineEase EasingMode="EaseInOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                                 To="1.12" Duration="0:0:3"/>
+                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                                 To="1.12" Duration="0:0:3"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </Trigger.EnterActions>
+                                                    <Trigger.ExitActions>
+                                                        <RemoveStoryboard BeginStoryboardName="ReactorBreathing"/>
+                                                    </Trigger.ExitActions>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Ellipse>
+                                        <Ellipse.Fill>
+                                            <RadialGradientBrush>
+                                                <GradientStop Color="{DynamicResource ReactorCore}" Offset="0"/>
+                                                <GradientStop Color="{DynamicResource ReactorInner}" Offset="0.26"/>
+                                                <GradientStop Color="{DynamicResource ReactorMid}" Offset="0.50"/>
+                                                <GradientStop Color="{DynamicResource ReactorOuter}" Offset="0.78"/>
+                                                <GradientStop Color="{DynamicResource ReactorFade}" Offset="1"/>
+                                            </RadialGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <Ellipse Width="108" Height="108" Stroke="{DynamicResource ReactorRing}" StrokeThickness="1.5"/>
+                                </Grid>
+                            </Canvas>
+                        </Grid>
+                    </Viewbox>
+                </Border>
+                <Border Grid.ColumnSpan="2" Background="{DynamicResource BackdropShade}"/>
+                <Border Grid.ColumnSpan="2">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#E609090B" Offset="0"/>
+                            <GradientStop Color="#9809090B" Offset="0.16"/>
+                            <GradientStop Color="#1409090B" Offset="0.42"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border x:Name="AmbientGlow" Grid.ColumnSpan="2" Opacity="{Binding Opacity, ElementName=ReactorGlow}"
+                        Visibility="{Binding Visibility, ElementName=ReactorGlow}">
+                    <Border.Background>
+                        <RadialGradientBrush x:Name="AmbientGradient" Center="0.82,0.64" GradientOrigin="0.82,0.64"
+                                             RadiusX="{Binding RenderTransform.ScaleX, ElementName=ReactorGlow, FallbackValue=1}"
+                                             RadiusY="{Binding RenderTransform.ScaleY, ElementName=ReactorGlow, FallbackValue=1}">
+                            <GradientStop Color="{DynamicResource AmbientCore}" Offset="0"/>
+                            <GradientStop Color="{DynamicResource AmbientInner}" Offset="0.24"/>
+                            <GradientStop Color="{DynamicResource AmbientMid}" Offset="0.58"/>
+                            <GradientStop Color="{DynamicResource AmbientEdge}" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Grid>
+        </Border>
+        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Margin="0,5,9,0" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button Content="&#xE921;" Style="{StaticResource CaptionButton}" Click="MinimizeWindow_Click" ToolTip="最小化"
+                    AutomationProperties.Name="最小化"/>
+            <Button Click="ToggleMaximizeWindow_Click">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+                        <Setter Property="Content" Value="&#xE922;"/>
+                        <Setter Property="ToolTip" Value="最大化"/>
+                        <Setter Property="AutomationProperties.Name" Value="最大化"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                <Setter Property="Content" Value="&#xE923;"/>
+                                <Setter Property="ToolTip" Value="还原"/>
+                                <Setter Property="AutomationProperties.Name" Value="还原"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Content="&#xE8BB;" Style="{StaticResource CloseCaptionButton}" Click="CloseWindow_Click" ToolTip="关闭"
+                    AutomationProperties.Name="关闭"/>
+        </StackPanel>
+        <Border x:Name="NavigationPanel" Grid.Row="1" Background="{DynamicResource NavigationSurface}">
+            <DockPanel Margin="17,12,17,14">
+                <StackPanel DockPanel.Dock="Top">
+                    <StackPanel Orientation="Horizontal" Margin="7,1,0,36">
+                        <Border Background="{DynamicResource Accent}" CornerRadius="8" Width="33" Height="33">
+                            <TextBlock Text="&#xE73A;" Style="{StaticResource Icon}" Foreground="{DynamicResource Rail}"
+                                       HorizontalAlignment="Center" Margin="0" FontSize="18"/>
+                        </Border>
+                        <TextBlock Text="工作清单" Foreground="White" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                    </StackPanel>
+                    <Button x:Name="ProjectsNavigation" Click="NavigateProjects_Click" Style="{StaticResource RailButton}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}"/><TextBlock Text="项目总览"/></StackPanel>
+                    </Button>
+                    <Button x:Name="TasksNavigation" Click="NavigateTasks_Click" Style="{StaticResource RailButton}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE73A;" Style="{StaticResource Icon}"/><TextBlock Text="全部任务"/></StackPanel>
+                    </Button>
+                    <Button x:Name="ActivityNavigation" Click="NavigateActivity_Click" Style="{StaticResource RailButton}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE81C;" Style="{StaticResource Icon}"/><TextBlock Text="过程记录"/></StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Height="1" Background="{DynamicResource Line}" Margin="0,0,0,11"/>
+                    <Button Click="ExportBackup_Click" Style="{StaticResource RailButton}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74E;" Style="{StaticResource Icon}"/><TextBlock Text="导出备份"/></StackPanel>
+                    </Button>
+                    <Button Click="ImportBackup_Click" Style="{StaticResource RailButton}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" Style="{StaticResource Icon}"/><TextBlock Text="恢复备份"/></StackPanel>
+                    </Button>
+                    <TextBlock Text="数据保存在这台电脑" Foreground="{DynamicResource RailText}" FontSize="11" Margin="12,9,0,7"/>
+                </StackPanel>
+                <Grid/>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Grid.Row="1" Margin="25,4,25,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="PageTitle" FontSize="32" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="TodayLabel" Style="{StaticResource SecondaryText}" Margin="1,3,0,0" FontSize="13"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ViewOptions" Content="视图 ▾" Click="OpenViewOptions_Click" Margin="0,0,8,0">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem x:Name="ShowNavigation" Header="左侧导航" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="ViewModule_Click"/>
+                                <MenuItem x:Name="ShowMetrics" Header="统计卡片" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="ViewModule_Click"/>
+                                <MenuItem x:Name="ShowProjects" Header="项目列表" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="ViewModule_Click"/>
+                                <MenuItem x:Name="ShowDetails" Header="项目详情" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="ViewModule_Click"/>
+                                <MenuItem x:Name="ShowOverview" Header="项目简介与链接" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="ViewModule_Click"/>
+                                <MenuItem x:Name="ShowMembers" Header="Agent 成员栏" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="ViewModule_Click"/>
+                                <MenuItem x:Name="ShowComposer" Header="Agent 输入区" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="ViewModule_Click"/>
+                                <MenuItem x:Name="ShowContent" Header="当前内容列表" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="ViewModule_Click"/>
+                                <Separator/>
+                                <MenuItem x:Name="ZoomInOption" Header="放大文字" InputGestureText="Ctrl++" Click="ZoomIn_Click" StaysOpenOnClick="True"/>
+                                <MenuItem x:Name="ZoomOutOption" Header="缩小文字" InputGestureText="Ctrl+-" Click="ZoomOut_Click" StaysOpenOnClick="True"/>
+                                <MenuItem x:Name="ResetZoomOption" Header="恢复文字大小" InputGestureText="Ctrl+0" Click="ResetZoom_Click"/>
+                                <Separator/>
+                                <MenuItem Header="展开全部模块" Click="ExpandModules_Click"/>
+                                <MenuItem Header="颜色主题">
+                                    <MenuItem x:Name="IceBlueMenu" Header="冰蓝" Tag="{x:Static local:WorkListTheme.IceBlue}"
+                                              IsCheckable="True" Click="ChangeTheme_Click"/>
+                                    <MenuItem x:Name="NeonTealMenu" Header="霓虹青绿" Tag="{x:Static local:WorkListTheme.NeonTeal}"
+                                              IsCheckable="True" Click="ChangeTheme_Click"/>
+                                    <MenuItem x:Name="NeonMagentaMenu" Header="霓虹紫红" Tag="{x:Static local:WorkListTheme.NeonMagenta}"
+                                              IsCheckable="True" Click="ChangeTheme_Click"/>
+                                </MenuItem>
+                                <MenuItem x:Name="ShowBackdropGlow" Header="胸口反应堆光效" IsCheckable="True" IsChecked="True"
+                                          StaysOpenOnClick="True" Click="BackdropGlow_Click"/>
+                                <MenuItem Header="查看背景图片来源" Click="BackdropCredit_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <Button x:Name="ReadingModeButton" Content="专注阅读" Click="ReadingMode_Click" Margin="0,0,8,0"/>
+                    <Button Content="导入现有对话" Click="ImportProjects_Click" Margin="0,0,8,0" Padding="12,8"/>
+                    <Button Content="＋ 新建项目" Style="{StaticResource PrimaryButton}" Click="NewProject_Click"
+                            Padding="14,8" AutomationProperties.Name="新建项目"/>
+                </StackPanel>
+            </Grid>
+
+            <Border x:Name="MetricsPanel" Grid.Row="1" Style="{StaticResource Panel}" Background="{DynamicResource MetricSurface}"
+                    CornerRadius="10" Margin="0,0,0,13" Padding="3,0">
+                <UniformGrid Columns="4">
+                    <Border Style="{StaticResource Metric}">
+                        <DockPanel><TextBlock x:Name="ActiveMetric" DockPanel.Dock="Right" Style="{StaticResource MetricNumber}"/>
+                            <TextBlock Text="进行中的项目" Style="{StaticResource SecondaryText}" VerticalAlignment="Center"/></DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Metric}">
+                        <DockPanel><TextBlock x:Name="OpenMetric" DockPanel.Dock="Right" Style="{StaticResource MetricNumber}"/>
+                            <TextBlock Text="未办任务" Style="{StaticResource SecondaryText}" VerticalAlignment="Center"/></DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Metric}">
+                        <DockPanel><TextBlock x:Name="DoneMetric" DockPanel.Dock="Right" Style="{StaticResource MetricNumber}"/>
+                            <TextBlock Text="已办任务" Style="{StaticResource SecondaryText}" VerticalAlignment="Center"/></DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Metric}" BorderThickness="0">
+                        <DockPanel><TextBlock x:Name="DueMetric" DockPanel.Dock="Right" Style="{StaticResource MetricNumber}"/>
+                            <TextBlock Text="今日到期及逾期" Style="{StaticResource SecondaryText}" VerticalAlignment="Center"/></DockPanel>
+                    </Border>
+                </UniformGrid>
+            </Border>
+
+            <Grid x:Name="ProjectView" Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ProjectListColumn" Width="0.46*" MinWidth="225"/>
+                    <ColumnDefinition x:Name="ProjectGapColumn" Width="13"/>
+                    <ColumnDefinition x:Name="ProjectDetailColumn" Width="*" MinWidth="410"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="ProjectListPanel" Style="{StaticResource Panel}" Padding="14">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top">
+                            <DockPanel Margin="0,0,0,11">
+                                <TextBlock DockPanel.Dock="Right" x:Name="ProjectCount" Style="{StaticResource SecondaryText}" VerticalAlignment="Center"/>
+                                <TextBlock Text="项目" Style="{StaticResource SectionTitle}"/>
+                            </DockPanel>
+                            <Grid Margin="0,0,0,7">
+                                <TextBox x:Name="ProjectSearch" TextChanged="ProjectFilters_Changed" AutomationProperties.Name="搜索项目"/>
+                                <TextBlock Text="搜索项目名称、简介或入口" Margin="9,0,4,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=ProjectSearch}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <ComboBox x:Name="SourceFilter" SelectionChanged="ProjectFilters_Changed" AutomationProperties.Name="项目来源"/>
+                                <ComboBox Grid.Column="2" x:Name="ProjectStatusFilter" SelectionChanged="ProjectFilters_Changed" AutomationProperties.Name="项目状态"/>
+                            </Grid>
+                        </StackPanel>
+                        <Grid>
+                            <ListBox x:Name="ProjectList" Style="{StaticResource SlimListBox}" BorderThickness="0" Background="Transparent" Padding="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource ProjectListItem}"
+                                     ItemTemplate="{StaticResource ProjectCard}" SelectionChanged="ProjectList_SelectionChanged"/>
+                            <TextBlock x:Name="EmptyProjects" Style="{StaticResource EmptyText}"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <GridSplitter x:Name="ProjectDivider" Grid.Column="1" Style="{StaticResource ProjectDividerStyle}"
+                              ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" ShowsPreview="False"
+                              DragIncrement="1" KeyboardIncrement="12"
+                              ToolTip="拖动调整项目列表宽度，也可用左右方向键"
+                              AutomationProperties.Name="调整项目列表与详情的宽度"/>
+
+                <Border x:Name="ProjectDetailPanel" Grid.Column="2" Style="{StaticResource Panel}" Padding="17,14">
+                    <Grid>
+                        <TextBlock x:Name="EmptyDetail" Text="选择一个项目查看任务与过程记录" Style="{StaticResource EmptyText}"/>
+                        <DockPanel x:Name="ProjectDetail" Visibility="Collapsed">
+                            <StackPanel DockPanel.Dock="Top">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="DetailName" Style="{StaticResource SectionTitle}" FontSize="{DynamicResource ReadingTitleSize}"
+                                               TextWrapping="Wrap" MaxHeight="84" Margin="0,2,9,0"/>
+                                    <Button Grid.Column="1" Content="编辑项目" Click="EditProject_Click" VerticalAlignment="Top"/>
+                                </Grid>
+                                <StackPanel x:Name="ProjectOverviewPanel">
+                                <WrapPanel Margin="0,5,0,3">
+                                    <Border Background="{DynamicResource Accent}" CornerRadius="5" Padding="6,2" Margin="0,0,7,2"><TextBlock x:Name="DetailSource" Foreground="{DynamicResource Rail}" FontSize="12"/></Border>
+                                    <Border Background="{DynamicResource Hover}" CornerRadius="5" Padding="6,2" Margin="0,0,7,2"><TextBlock x:Name="DetailStatus" FontSize="12"/></Border>
+                                    <TextBlock x:Name="DetailProgress" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="0,0,4,2"/>
+                                </WrapPanel>
+                                <ScrollViewer x:Name="DetailDescriptionScroll" Style="{StaticResource SlimScrollViewer}"
+                                              MaxHeight="63" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <TextBlock x:Name="DetailDescription" Style="{StaticResource ReadingSecondary}" TextWrapping="Wrap"/>
+                                </ScrollViewer>
+                                <WrapPanel x:Name="DetailLinks" Margin="0,2,0,0">
+                                    <Button x:Name="DetailLink" Content="打开项目链接 ↗" Click="OpenProjectLink_Click" Style="{StaticResource QuietButton}"/>
+                                    <Button x:Name="DetailFolder" Content="打开项目目录 ↗" Click="OpenProjectFolder_Click" Style="{StaticResource QuietButton}"/>
+                                    <Button x:Name="NativeCodexLink" Content="在 Codex 中查看新对话 ↗" Click="OpenNativeCodex_Click"
+                                            Style="{StaticResource QuietButton}" Visibility="Collapsed"/>
+                                </WrapPanel>
+                                </StackPanel>
+                                <Border Background="{DynamicResource Line}" Height="1" Margin="0,10,0,9"/>
+                                <DockPanel Margin="0,0,0,7">
+                                    <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                        <ComboBox x:Name="DetailTaskFilter" Width="83" Margin="0,0,6,0" SelectionChanged="DetailTaskFilter_Changed" AutomationProperties.Name="项目任务状态"/>
+                                        <Button x:Name="AddTaskButton" Content="＋ 任务" Click="NewTask_Click" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="新建任务"/>
+                                        <Button x:Name="AddActivityButton" Content="＋ 记录" Click="NewActivity_Click" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="补记过程"/>
+                                        <Button x:Name="ManageAgentsButton" Content="群成员" Click="ManageAgents_Click" Padding="8,5"/>
+                                    </WrapPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="DetailGroupTab" Content="Agent 群" Click="DetailGroup_Click" Margin="0,0,4,0" Padding="8,5"/>
+                                        <Button x:Name="DetailTasksTab" Content="任务" Click="DetailTasks_Click" Margin="0,0,4,0" Padding="8,5"/>
+                                        <Button x:Name="DetailActivityTab" Content="过程" Click="DetailActivity_Click" Padding="8,5"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                            <Grid x:Name="ProjectContentPanel">
+                                <Grid x:Name="DetailWorkPanel">
+                                    <ListBox x:Name="DetailItems" Style="{StaticResource SlimListBox}" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                    </ListBox>
+                                    <TextBlock x:Name="EmptyDetailItems" Style="{StaticResource EmptyText}"/>
+                                </Grid>
+                                <DockPanel x:Name="AgentPanel">
+                                    <ScrollViewer x:Name="AgentMembersPanel" Style="{StaticResource SlimScrollViewer}" DockPanel.Dock="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="67" Margin="0,0,0,8">
+                                        <WrapPanel x:Name="AgentChips"/>
+                                    </ScrollViewer>
+                                    <Border x:Name="AgentComposerPanel" DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="12,10,9,8" CornerRadius="15">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource Paper}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+                                                <Setter Property="BorderThickness" Value="1"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource ComposerHover}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel>
+                                        <Grid Margin="1,0,0,5">
+                                            <TextBox x:Name="PromptInput" Style="{StaticResource ComposerField}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="42" MaxHeight="112" FontSize="{DynamicResource ReadingTextSize}"
+                                                     MaxLength="16000" VerticalScrollBarVisibility="Auto" KeyDown="PromptInput_KeyDown"
+                                                     AutomationProperties.Name="发给 Agent 的任务"/>
+                                            <TextBlock Text="输入任务，或用 @ 指定成员" IsHitTestVisible="False" Margin="0,1,6,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=PromptInput}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                        <DockPanel LastChildFill="True">
+                                            <Button x:Name="SendButton" DockPanel.Dock="Right" Click="SendTask_Click" Style="{StaticResource PrimaryButton}"
+                                                    Padding="11,4" ToolTip="发送任务（Ctrl+Enter）" AutomationProperties.Name="发送任务">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="发送" FontSize="12"/>
+                                                    <Path Data="M 0 4 L 4 0 L 8 4 M 4 0 L 4 9" Stroke="White" StrokeThickness="1.5"
+                                                          Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="StopButton" DockPanel.Dock="Right" Content="停止" Click="StopAgent_Click" Margin="0,0,6,0" Visibility="Collapsed"/>
+                                            <Button x:Name="ComposerMention" DockPanel.Dock="Left" Content="@" Click="ComposerMention_Click"
+                                                    ToolTip="选择要分配任务的 Agent" AutomationProperties.Name="选择 Agent"
+                                                    Padding="7,3" MinHeight="27" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="DispatchHint" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                                        </DockPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Grid x:Name="ChatHistoryPanel">
+                                        <Border CornerRadius="10" IsHitTestVisible="False" Background="{DynamicResource ChatReadingShade}"/>
+                                        <ListBox x:Name="ChatItems" Style="{StaticResource SlimListBox}" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel"
+                                                 ItemContainerStyle="{Binding ItemContainerStyle, ElementName=DetailItems}" ItemTemplate="{StaticResource ChatRow}"/>
+                                        <TextBlock x:Name="EmptyChat" Style="{StaticResource EmptyText}"/>
+                                    </Grid>
+                                </DockPanel>
+                            </Grid>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border x:Name="GlobalView" Grid.Row="2" Style="{StaticResource Panel}" Padding="18,14" Visibility="Collapsed">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+                        <ComboBox x:Name="GlobalFilter" DockPanel.Dock="Right" Width="140" SelectionChanged="GlobalFilter_Changed" AutomationProperties.Name="清单筛选"/>
+                        <TextBlock x:Name="GlobalCount" Style="{StaticResource SecondaryText}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Grid x:Name="GlobalContentPanel">
+                        <ListBox x:Name="GlobalItems" Style="{StaticResource SlimListBox}" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel"
+                                 ItemContainerStyle="{Binding ItemContainerStyle, ElementName=DetailItems}"/>
+                        <TextBlock x:Name="EmptyGlobalItems" Style="{StaticResource EmptyText}"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
